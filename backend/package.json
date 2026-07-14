@@ -1,0 +1,31 @@
+{
+  "name": "healthcare-crm-backend",
+  "version": "1.0.0",
+  "description": "AI-First Healthcare CRM Backend with LangGraph.js",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "migrate": "node migrations/run.js",
+    "seed": "node src/utils/seed.js"
+  },
+  "dependencies": {
+    "@langchain/core": "^0.3.40",
+    "@langchain/groq": "^0.1.2",
+    "@langchain/langgraph": "^0.2.42",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "^0.38.3",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "morgan": "^1.10.0",
+    "pg": "^8.13.1",
+    "zod": "^3.24.1",
+    "uuid": "^11.0.3"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.30.1",
+    "nodemon": "^3.1.9"
+  }
+}
