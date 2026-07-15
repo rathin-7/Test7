@@ -43,27 +43,41 @@ const interactionSlice = createSlice({
     },
     applyStructuredData: (state, action) => {
       const data = action.payload;
-      if (data.hcpName !== undefined) state.hcpName = data.hcpName;
-      if (data.hospital !== undefined) state.hospital = data.hospital;
-      if (data.interactionType !== undefined) state.interactionType = data.interactionType;
-      if (data.date !== undefined) state.date = data.date;
-      if (data.time !== undefined) state.time = data.time;
-      if (data.topicsDiscussed !== undefined) state.topicsDiscussed = Array.isArray(data.topicsDiscussed) ? data.topicsDiscussed.join(', ') : data.topicsDiscussed;
-      if (data.materialsShared !== undefined) state.materialsShared = Array.isArray(data.materialsShared) ? data.materialsShared : [];
-      if (data.samplesDistributed !== undefined) state.samplesDistributed = Array.isArray(data.samplesDistributed) ? data.samplesDistributed : [];
-      if (data.sentiment !== undefined) state.sentiment = data.sentiment;
-      if (data.outcome !== undefined) state.outcome = data.outcome;
-      if (data.followupActions !== undefined) state.followupActions = data.followupActions;
-      if (data.attendees !== undefined) {
-        const newAttendees = Array.isArray(data.attendees) ? data.attendees : [];
-        const existing = state.attendees.map((a) => (typeof a === 'string' ? a : a.name));
-        newAttendees.forEach((att) => {
-          const name = typeof att === 'string' ? att : att.name;
-          if (!existing.includes(name)) {
-            state.attendees.push(att);
+      const fieldMap = {
+        hcpName: 'hcpName', doctorName: 'hcpName', name: 'hcpName',
+        hospital: 'hospital',
+        interactionType: 'interactionType', type: 'interactionType',
+        date: 'date',
+        time: 'time',
+        topicsDiscussed: 'topicsDiscussed', topics: 'topicsDiscussed',
+        materialsShared: 'materialsShared', materials: 'materialsShared',
+        samplesDistributed: 'samplesDistributed', samples: 'samplesDistributed',
+        sentiment: 'sentiment',
+        outcome: 'outcome',
+        followupActions: 'followupActions', followUpActions: 'followupActions',
+        reminderDate: 'reminderDate',
+      };
+      Object.keys(data).forEach((key) => {
+        const stateKey = fieldMap[key] || key;
+        if (state[stateKey] !== undefined && data[key] !== undefined) {
+          if (stateKey === 'topicsDiscussed') {
+            state[stateKey] = Array.isArray(data[key]) ? data[key].join(', ') : data[key];
+          } else if (stateKey === 'materialsShared' || stateKey === 'samplesDistributed') {
+            state[stateKey] = Array.isArray(data[key]) ? data[key] : [];
+          } else if (stateKey === 'attendees') {
+            const newAttendees = Array.isArray(data[key]) ? data[key] : [];
+            const existing = state.attendees.map((a) => (typeof a === 'string' ? a : a.name));
+            newAttendees.forEach((att) => {
+              const attName = typeof att === 'string' ? att : att.name;
+              if (!existing.includes(attName)) {
+                state.attendees.push(att);
+              }
+            });
+          } else {
+            state[stateKey] = data[key];
           }
-        });
-      }
+        }
+      });
     },
     addAttendee: (state, action) => {
       const attendee = action.payload;

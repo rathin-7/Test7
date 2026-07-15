@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Bot, User, Loader2, Sparkles, Trash2 } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { sendMessage, clearMessages } from '../../store/slices/chatSlice.js';
-import { applyStructuredData, clearForm } from '../../store/slices/interactionSlice.js';
+import { applyStructuredData, clearForm, updateField } from '../../store/slices/interactionSlice.js';
 import { selectChatMessages, selectChatLoading, selectSessionId } from '../../store/selectors/index.js';
 import toast from 'react-hot-toast';
 
@@ -13,7 +13,16 @@ const toolHandlers = {
     toast.success('Interaction logged via AI');
   },
   edit_interaction: (data, dispatch) => {
-    dispatch(applyStructuredData({ [data.field]: data.value }));
+    const fieldMap = {
+      doctorName: 'hcpName', name: 'hcpName', hcpName: 'hcpName',
+      type: 'interactionType', interactionType: 'interactionType',
+      topics: 'topicsDiscussed', topicsDiscussed: 'topicsDiscussed',
+      materials: 'materialsShared', materialsShared: 'materialsShared',
+      samples: 'samplesDistributed', samplesDistributed: 'samplesDistributed',
+      followUpActions: 'followupActions', followupActions: 'followupActions',
+    };
+    const stateField = fieldMap[data.field] || data.field;
+    dispatch(updateField({ field: stateField, value: data.value }));
     toast.success(`Updated ${data.field}`);
   },
   clear_form: (_, dispatch) => {

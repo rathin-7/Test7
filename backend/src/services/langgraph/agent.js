@@ -128,6 +128,14 @@ export async function processMessage(userMessage, history = []) {
     }
   }
 
+  if (structuredData && Object.keys(allToolData).length > 1) {
+    for (const [toolName, toolData] of Object.entries(allToolData)) {
+      if (toolData !== structuredData) {
+        Object.assign(structuredData, toolData);
+      }
+    }
+  }
+
   const finalMessage = result.messages[result.messages.length - 1];
   const responseText =
     typeof finalMessage.content === 'string'
